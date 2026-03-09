@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Winter 学期学习计划 — 李乐溪 | UCI</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #06b6d4;
+      --danger: #ef4444;
+      --warning: #f97316;
+      --caution: #eab308;
+      --success: #22c55e;
+      --bg: #f0f4ff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #0ea5e9 100%);
+      color: white;
+      padding: 40px 24px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .header-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    header h1 { font-size: clamp(22px, 4vw, 36px); font-weight: 700; margin-bottom: 8px; }
+    header p { font-size: 15px; opacity: 0.85; }
+    .header-meta {
+      display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .meta-chip {
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 6px 14px;
+      font-size: 13px; font-weight: 500;
+    }
+
+    /* ── Nav Tabs ── */
+    .nav-tabs {
+      display: flex; gap: 0; overflow-x: auto;
+      background: white; border-bottom: 2px solid var(--border);
+      padding: 0 24px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .tab-btn {
+      padding: 14px 20px; border: none; background: none;
+      cursor: pointer; font-size: 14px; font-weight: 500;
+      color: var(--text-muted); white-space: nowrap;
+      border-bottom: 3px solid transparent; margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--primary-light); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* ── Main Layout ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card); border-radius: 16px;
+      padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 17px; font-weight: 700; color: var(--primary);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .card-title .icon { font-size: 20px; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+    /* ── Risk Cards ── */
+    .risk-card {
+      border-radius: 14px; padding: 20px;
+      border-left: 5px solid;
+      position: relative; overflow: hidden;
+    }
+    .risk-card::after {
+      content: attr(data-rank);
+      position: absolute; right: 16px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 48px; font-weight: 900; opacity: 0.08;
+    }
+    .risk-high { background: #fff1f2; border-color: var(--danger); }
+    .risk-med-high { background: #fff7ed; border-color: var(--warning); }
+    .risk-med { background: #fefce8; border-color: var(--caution); }
+    .risk-low { background: #f0fdf4; border-color: var(--success); }
+    .risk-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .risk-high .risk-label { background: #fee2e2; color: #b91c1c; }
+    .risk-med-high .risk-label { background: #ffedd5; color: #c2410c; }
+    .risk-med .risk-label { background: #fef9c3; color: #a16207; }
+    .risk-low .risk-label { background: #dcfce7; color: #15803d; }
+    .risk-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .risk-card .course-code { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .risk-card p { font-size: 13px; color: #374151; line-height: 1.5; }
+
+    /* ── Grade Breakdown ── */
+    .grade-bar-wrap { margin-bottom: 10px; }
+    .grade-bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 13px; margin-bottom: 4px;
+    }
+    .grade-bar-track {
+      height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden;
+    }
+    .grade-bar-fill {
+      height: 100%; border-radius: 5px;
+      transition: width 1s ease;
+    }
+
+    /* ── Calendar ── */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: 80px repeat(7, 1fr);
+      gap: 2px; font-size: 12px;
+    }
+    .cal-header {
+      background: var(--primary); color: white;
+      padding: 8px 4px; text-align: center; font-weight: 600;
+      border-radius: 4px;
+    }
+    .cal-week-label {
+      background: #f1f5f9; color: var(--text-muted);
+      padding: 8px 6px; font-weight: 600; font-size: 11px;
+      border-radius: 4px; display: flex; align-items: center;
+    }
+    .cal-cell {
+      background: white; border: 1px solid #e5e7eb;
+      border-radius: 6px; padding: 6px;
+      min-height: 70px; cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .cal-cell:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 10; }
+    .cal-date { font-weight: 700; font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+    .cal-event {
+      font-size: 10px; padding: 2px 5px; border-radius: 3px;
+      margin-bottom: 2px; line-height: 1.3; font-weight: 500;
+    }
+    .ev-econ { background: #fee2e2; color: #991b1b; }
+    .ev-22a { background: #dbeafe; color: #1e40af; }
+    .ev-bme { background: #d1fae5; color: #065f46; }
+    .ev-20b { background: #ede9fe; color: #5b21b6; }
+    .ev-exam { background: #fef3c7; color: #92400e; font-weight: 700; }
+    .ev-holiday { background: #f1f5f9; color: #64748b; font-style: italic; }
+    .density-dot {
+      position: absolute; top: 4px; right: 4px;
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .density-high { background: var(--danger); }
+    .density-med { background: var(--warning); }
+    .density-low { background: var(--success); }
+
+    /* ── Timeline ── */
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(to bottom, var(--primary), var(--accent));
+    }
+    .timeline-item { position: relative; margin-bottom: 20px; }
+    .timeline-dot {
+      position: absolute; left: -24px; top: 4px;
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px currentColor;
+    }
+    .timeline-item.high .timeline-dot { background: var(--danger); color: var(--danger); }
+    .timeline-item.med .timeline-dot { background: var(--warning); color: var(--warning); }
+    .timeline-item.low .timeline-dot { background: var(--success); color: var(--success); }
+    .timeline-date { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .timeline-title { font-size: 14px; font-weight: 700; margin: 2px 0; }
+    .timeline-desc { font-size: 12px; color: var(--text-muted); }
+    .timeline-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .tag {
+      font-size: 10px; padding: 2px 8px; border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* ── Tutoring Table ── */
+    .tutor-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tutor-table th {
+      background: var(--primary); color: white;
+      padding: 10px 12px; text-align: left; font-weight: 600;
+    }
+    .tutor-table th:first-child { border-radius: 8px 0 0 0; }
+    .tutor-table th:last-child { border-radius: 0 8px 0 0; }
+    .tutor-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .tutor-table tr:hover td { background: #f8fafc; }
+    .tutor-table tr:last-child td { border-bottom: none; }
+    .priority-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 10px;
+      font-size: 11px; font-weight: 700;
+    }
+    .p-gold { background: #fef9c3; color: #a16207; }
+    .p-blue { background: #dbeafe; color: #1e40af; }
+    .p-green { background: #dcfce7; color: #15803d; }
+
+    /* ── Tips ── */
+    .tip-box {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border: 1px solid #bfdbfe; border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 12px;
+    }
+    .tip-box .tip-title { font-weight: 700; color: var(--primary); margin-bottom: 6px; font-size: 14px; }
+    .tip-box p { font-size: 13px; color: #374151; }
+
+    /* ── Chart containers ── */
+    .chart-wrap { position: relative; height: 280px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .calendar-grid { grid-template-columns: 60px repeat(7, 1fr); font-size: 10px; }
+      .cal-event { font-size: 9px; }
+      main { padding: 12px; }
+    }
+
+    /* ── Legend ── */
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+    /* ── Weekly checklist ── */
+    .week-card {
+      border-radius: 12px; padding: 16px;
+      background: white; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .week-card h4 { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+    .task-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    }
+    .task-row:last-child { border-bottom: none; }
+    .task-course {
+      min-width: 80px; font-size: 11px; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .task-text { flex: 1; }
+    .task-deadline { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+    /* scroll animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card { animation: fadeUp 0.4s ease both; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="header-badge">Stellar Academy · SDC Report</div>
+  <h1>2026 Winter 学期学习计划</h1>
+  <p>李乐溪 · 加州大学欧文分校（UCI）· Business Economics, B.A.</p>
+  <div class="header-meta">
+    <div class="meta-chip">📚 大一在读</div>
+    <div class="meta-chip">⭐ GPA 3.88 / 4.0</div>
+    <div class="meta-chip">📅 Jan 5 – Mar 20, 2026</div>
+    <div class="meta-chip">📖 4门课程</div>
+  </div>
+</header>
+
+<!-- ══════════════ NAV TABS ══════════════ -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')">📊 课程总览</button>
+  <button class="tab-btn" onclick="switchTab('risk')">⚠️ 风险分析</button>
+  <button class="tab-btn" onclick="switchTab('calendar')">📅 DDL日历</button>
+  <button class="tab-btn" onclick="switchTab('tutoring')">🎯 辅导建议</button>
+  <button class="tab-btn" onclick="switchTab('weekly')">📋 每周计划</button>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main>
+
+  <!-- ─── TAB 1: OVERVIEW ─── -->
+  <div class="tab-panel active" id="tab-overview">
+
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:32px;font-weight:900;color:var(--danger)">1</div>
+        <div style="font-size:13px;color:var(--text-muted)">高风险课程</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px">ECON 13</div>
+      </div>
+      <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:32px;font-weight:900;color:var(--warning)">1</div>
+        <div style="font-size:13px;color:var(--text-muted)">中高风险课程</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px">AC ENG 22A</div>
+      </div>
+      <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:32px;font-weight:900;color:var(--caution)">1</div>
+        <div style="font-size:13px;color:var(--text-muted)">中风险课程</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px">BME 3</div>
+      </div>
+      <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:32px;font-weight:900;color:var(--success)">1</div>
+        <div style="font-size:13px;color:var(--text-muted)">低风险课程</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px">AC ENG 20B</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Grade Breakdown Charts -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span>各课程成绩结构</div>
+        <div class="chart-wrap">
+          <canvas id="gradeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🎯</span>作业密度对比</div>
+        <div class="chart-wrap">
+          <canvas id="densityChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Cards -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="icon">🔴</span>ECON 13 — 全球经济</div>
+        <div style="margin-bottom:12px">
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>期中考试</span><span style="font-weight:700;color:var(--danger)">25%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:25%;background:var(--danger)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>期末考试</span><span style="font-weight:700;color:var(--danger)">25%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:25%;background:var(--danger)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>小测验 × 2</span><span>15%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:15%;background:var(--warning)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Homework</span><span>15%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:15%;background:var(--accent)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Activities</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:#a78bfa"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Discussions</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:#34d399"></div></div>
+          </div>
+        </div>
+        <div style="background:#fff1f2;border-radius:8px;padding:10px;font-size:12px;color:#991b1b">
+          ⚠️ 期中+期末合计 <strong>50%</strong>，无补考机会，考试节奏最紧密
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🟠</span>AC ENG 22A — 阅读与词汇</div>
+        <div style="margin-bottom:12px">
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Homework（每周）</span><span style="font-weight:700;color:var(--warning)">25%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:25%;background:var(--warning)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>期中考试 × 2</span><span>20%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:20%;background:var(--danger)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>期末考试</span><span>15%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:15%;background:#f87171"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Reading Circles × 3</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:var(--accent)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Presentation</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:#a78bfa"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Response Journals × 3</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:#34d399"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Vocabulary Journals × 4</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:#fbbf24"></div></div>
+          </div>
+        </div>
+        <div style="background:#fff7ed;border-radius:8px;padding:10px;font-size:12px;color:#c2410c">
+          ⚠️ 日常作业占 <strong>65%</strong>，迟交即零分，考勤严格
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🟡</span>BME 3 — 工程创新与糖尿病</div>
+        <div style="margin-bottom:12px">
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Quizzes × 10（每周）</span><span style="font-weight:700;color:var(--caution)">40%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:40%;background:var(--caution)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Homework × 5（Excel）</span><span>25%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:25%;background:var(--accent)"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Reading & Discussion × 9</span><span>25%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:25%;background:#34d399"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>期末考试</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:#f87171"></div></div>
+          </div>
+        </div>
+        <div style="background:#fefce8;border-radius:8px;padding:10px;font-size:12px;color:#a16207">
+          💡 在线课程，需学习 Excel Solver，每周六前完成所有任务
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🟢</span>AC ENG 20B — 学术写作</div>
+        <div style="margin-bottom:12px">
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Synthesis Paper（综合论文）</span><span style="font-weight:700;color:#7c3aed">30%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:30%;background:#7c3aed"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Scaffolding Assignments</span><span>30%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:30%;background:#a78bfa"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Journals / HW / AWSL</span><span>30%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:30%;background:#c4b5fd"></div></div>
+          </div>
+          <div class="grade-bar-wrap">
+            <div class="grade-bar-label"><span>Presentations</span><span>10%</span></div>
+            <div class="grade-bar-track"><div class="grade-bar-fill" style="width:10%;background:var(--success)"></div></div>
+          </div>
+        </div>
+        <div style="background:#f0fdf4;border-radius:8px;padding:10px;font-size:12px;color:#15803d">
+          ✅ Pass/No Pass 课程（通过线70%），GPA无直接影响
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── TAB 2: RISK ─── -->
+  <div class="tab-panel" id="tab-risk">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span>风险等级综合评估</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="riskRadar"></canvas>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="risk-card risk-high" data-rank="#1">
+        <div class="risk-label">🔴 高风险 · 第一优先级</div>
+        <h3>ECON 13 — Global Economy（全球经济）</h3>
+        <div class="course-code">面授 + 讨论课 · Letter Grade</div>
+        <p>期中与期末各占25%，合计<strong>50%</strong>，是本学期GPA影响最大的课程。课程设有<strong>无补考政策</strong>——缺席期中将导致期末权重升至50%。四次考核（Quiz1→Midterm→Quiz2→Final）间隔约两周，要求持续高强度备考。每周Moodle作业和活动（合计25%）也需稳定完成。</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag" style="background:#fee2e2;color:#991b1b">期中50%权重</span>
+          <span class="tag" style="background:#fee2e2;color:#991b1b">无补考机会</span>
+          <span class="tag" style="background:#ffedd5;color:#c2410c">4次考核密集</span>
+          <span class="tag" style="background:#fef9c3;color:#a16207">每周双重任务</span>
+        </div>
+      </div>
+
+      <div class="risk-card risk-med-high" data-rank="#2">
+        <div class="risk-label">🟠 中高风险 · 第二优先级</div>
+        <h3>AC ENG 22A — Reading and Vocabulary（学术阅读与词汇）</h3>
+        <div class="course-code">面授 MWF 9:00-9:50am · Letter Grade / P/NP</div>
+        <p>日常作业（Homework + Journals + Reading Circles）合计占<strong>65%</strong>，且<strong>任何迟交均不接受</strong>。每周作业类型多样（词汇日志、回应日志、阅读圈），时间管理要求极高。考勤政策严格，超过3次缺席后每次额外扣总成绩4%。</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag" style="background:#ffedd5;color:#c2410c">日常作业65%</span>
+          <span class="tag" style="background:#fee2e2;color:#991b1b">迟交零分</span>
+          <span class="tag" style="background:#ffedd5;color:#c2410c">考勤扣分</span>
+          <span class="tag" style="background:#fef9c3;color:#a16207">每周多类型任务</span>
+        </div>
+      </div>
+
+      <div class="risk-card risk-med" data-rank="#3">
+        <div class="risk-label">🟡 中风险 · 第三优先级</div>
+        <h3>BME 3 — Engineering Innovations in Treating Diabetes（工程创新）</h3>
+        <div class="course-code">在线课程 · Letter Grade</div>
+        <p>成绩结构分散（10次Quiz + 9次阅读讨论 + 5次作业），单次失误影响有限。主要挑战在于<strong>在线课程的自律性要求</strong>和<strong>Excel Solver技能的学习曲线</strong>。对于商科背景学生，优化算法的Excel应用需要提前学习。每周六截止的任务节奏需要严格执行。</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag" style="background:#fef9c3;color:#a16207">在线自律要求</span>
+          <span class="tag" style="background:#fef9c3;color:#a16207">Excel Solver学习</span>
+          <span class="tag" style="background:#d1fae5;color:#065f46">每周固定节奏</span>
+          <span class="tag" style="background:#d1fae5;color:#065f46">期末仅10%</span>
+        </div>
+      </div>
+
+      <div class="risk-card risk-low" data-rank="#4">
+        <div class="risk-label">🟢 低风险 · 第四优先级</div>
+        <h3>AC ENG 20B — Academic Writing（学术写作）</h3>
+        <div class="course-code">面授 · Pass/No Pass（通过线70%）</div>
+        <p>作为P/NP课程，对GPA无直接影响，通过线仅70%，整体压力最小。综合论文（30%）是核心写作任务，建议认真对待以提升学术英语能力。支架作业贯穿全学期，需保持稳定输出。充分利用LT辅导资源可以显著提升论文质量。</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag" style="background:#dcfce7;color:#15803d">P/NP无GPA影响</span>
+          <span class="tag" style="background:#dcfce7;color:#15803d">通过线仅70%</span>
+          <span class="tag" style="background:#d1fae5;color:#065f46">写作能力提升机会</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-title"><span class="icon">💡</span>核心建议</div>
+      <div class="tip-box">
+        <div class="tip-title">🎯 时间分配建议</div>
+        <p>建议将每周学习时间按以下比例分配：ECON 13（35%）→ AC ENG 22A（30%）→ BME 3（25%）→ AC ENG 20B（10%）。在考试前两周，ECON 13的比例应提升至50%以上。</p>
+      </div>
+      <div class="tip-box">
+        <div class="tip-title">⚡ 最高优先级行动</div>
+        <p>每周一确认本周所有DDL，提前24小时完成AC ENG 22A作业并确认Canvas提交成功。每周六午夜前完成BME 3和ECON 13的Moodle任务。</p>
+      </div>
+      <div class="tip-box">
+        <div class="tip-title">🛡️ 风险防控</div>
+        <p>ECON 13期中（2/9）绝对不能缺席。如有特殊情况，需提前联系教授并准备医疗证明。AC ENG 22A全学期最多允许3次缺席，务必珍惜每次出勤机会。</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── TAB 3: CALENDAR ─── -->
+  <div class="tab-panel" id="tab-calendar">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🗓️</span>密集度说明</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>极高密集（需立即备考）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div>高密集（提前1周备考）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--caution)"></div>中密集（保持节奏）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>低密集（正常推进）</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#991b1b"></div>ECON 13</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1e40af"></div>AC ENG 22A</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#065f46"></div>BME 3</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#5b21b6"></div>AC ENG 20B</div>
+      </div>
+    </div>
+
+    <!-- January Calendar -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📅</span>一月（January 2026）</div>
+      <div class="calendar-grid" id="jan-cal">
+        <div class="cal-header">周次</div>
+        <div class="cal-header">周日</div>
+        <div class="cal-header">周一</div>
+        <div class="cal-header">周二</div>
+        <div class="cal-header">周三</div>
+        <div class="cal-header">周四</div>
+        <div class="cal-header">周五</div>
+        <div class="cal-header">周六</div>
+
+        <!-- Week 1 -->
+        <div class="cal-week-label">Week 1</div>
+        <div class="cal-cell"><div class="cal-date">1/4</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/5</div>
+          <div class="cal-event ev-exam">🎓 开学第一天</div>
+        </div>
+        <div class="cal-cell">
+          <div class="cal-date">1/6</div>
+          <div class="cal-event ev-22a">22A: Self-Intro due</div>
+          <div class="density-dot density-low"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">1/7</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/8</div>
+          <div class="cal-event ev-22a">22A: Ch.1 HW due</div>
+          <div class="density-dot density-low"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">1/9</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/10</div>
+          <div class="cal-event ev-bme">BME: Wk1 Quiz</div>
+          <div class="cal-event ev-bme">BME: Hand Opt.</div>
+          <div class="density-dot density-low"></div>
+        </div>
+
+        <!-- Week 2 -->
+        <div class="cal-week-label">Week 2</div>
+        <div class="cal-cell">
+          <div class="cal-date">1/11</div>
+          <div class="cal-event ev-22a">22A: Ch.2 HW due</div>
+          <div class="density-dot density-low"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">1/12</div></div>
+        <div class="cal-cell"><div class="cal-date">1/13</div></div>
+        <div class="cal-cell"><div class="cal-date">1/14</div></div>
+        <div class="cal-cell"><div class="cal-date">1/15</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/16</div>
+          <div class="cal-event ev-22a">22A: Reading Log</div>
+          <div class="density-dot density-low"></div>
+        </div>
+        <div class="cal-cell">
+          <div class="cal-date">1/17</div>
+          <div class="cal-event ev-bme">BME: Wk2 Quiz</div>
+          <div class="cal-event ev-bme">BME: Minkowski</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-low"></div>
+        </div>
+
+        <!-- Week 3 -->
+        <div class="cal-week-label">Week 3</div>
+        <div class="cal-cell"><div class="cal-date">1/18</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/19</div>
+          <div class="cal-event ev-holiday">🏛️ MLK Day 无课</div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">1/20</div></div>
+        <div class="cal-cell"><div class="cal-date">1/21</div></div>
+        <div class="cal-cell"><div class="cal-date">1/22</div></div>
+        <div class="cal-cell"><div class="cal-date">1/23</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/24</div>
+          <div class="cal-event ev-bme">BME: Wk3 Quiz</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-low"></div>
+        </div>
+
+        <!-- Week 4 -->
+        <div class="cal-week-label" style="color:var(--warning);font-weight:800">⚠️ Wk4</div>
+        <div class="cal-cell"><div class="cal-date">1/25</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/26</div>
+          <div class="cal-event ev-22a">22A: RC2 + VJ2</div>
+          <div class="density-dot density-med"></div>
+        </div>
+        <div class="cal-cell" style="background:#fff1f2">
+          <div class="cal-date" style="color:var(--danger);font-weight:900">1/27</div>
+          <div class="cal-event ev-exam">🔴 ECON Quiz1!</div>
+          <div class="cal-event ev-econ">Ch.1 & Ch.4</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">1/28</div></div>
+        <div class="cal-cell"><div class="cal-date">1/29</div></div>
+        <div class="cal-cell"><div class="cal-date">1/30</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">1/31</div>
+          <div class="cal-event ev-bme">BME: Wk4 Quiz</div>
+          <div class="cal-event ev-bme">BME: Excel HW1</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-med"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- February Calendar -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📅</span>二月（February 2026）</div>
+      <div class="calendar-grid">
+        <div class="cal-header">周次</div>
+        <div class="cal-header">周日</div>
+        <div class="cal-header">周一</div>
+        <div class="cal-header">周二</div>
+        <div class="cal-header">周三</div>
+        <div class="cal-header">周四</div>
+        <div class="cal-header">周五</div>
+        <div class="cal-header">周六</div>
+
+        <!-- Week 5 -->
+        <div class="cal-week-label" style="color:var(--warning);font-weight:800">⚠️ Wk5</div>
+        <div class="cal-cell"><div class="cal-date">2/1</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/2</div>
+          <div class="cal-event ev-22a">22A: Midterm 1</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">2/3</div></div>
+        <div class="cal-cell"><div class="cal-date">2/4</div></div>
+        <div class="cal-cell"><div class="cal-date">2/5</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/6</div>
+          <div class="cal-event ev-22a">22A: Resp.J2</div>
+          <div class="density-dot density-med"></div>
+        </div>
+        <div class="cal-cell">
+          <div class="cal-date">2/7</div>
+          <div class="cal-event ev-bme">BME: Wk5 Quiz</div>
+          <div class="cal-event ev-bme">BME: Reading</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-med"></div>
+        </div>
+
+        <!-- Week 6 -->
+        <div class="cal-week-label" style="color:var(--danger);font-weight:900">🚨 Wk6</div>
+        <div class="cal-cell"><div class="cal-date">2/8</div></div>
+        <div class="cal-cell" style="background:#fff1f2">
+          <div class="cal-date" style="color:var(--danger);font-weight:900">2/9</div>
+          <div class="cal-event ev-exam">🔴🔴 ECON期中!</div>
+          <div class="cal-event ev-econ">Ch.1,4,7,9,10</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">2/10</div></div>
+        <div class="cal-cell"><div class="cal-date">2/11</div></div>
+        <div class="cal-cell"><div class="cal-date">2/12</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/13</div>
+          <div class="cal-event ev-22a">22A: RC3+VJ3+RJ3</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell">
+          <div class="cal-date">2/14</div>
+          <div class="cal-event ev-bme">BME: Wk6+7 Quiz</div>
+          <div class="cal-event ev-bme">BME: Solver HW</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-high"></div>
+        </div>
+
+        <!-- Week 7 -->
+        <div class="cal-week-label" style="color:var(--warning);font-weight:800">⚠️ Wk7</div>
+        <div class="cal-cell"><div class="cal-date">2/15</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/16</div>
+          <div class="cal-event ev-holiday">🏛️ Presidents' Day</div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">2/17</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/18</div>
+          <div class="cal-event ev-22a">22A: Midterm 2</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">2/19</div></div>
+        <div class="cal-cell"><div class="cal-date">2/20</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/21</div>
+          <div class="cal-event ev-bme">BME: Wk7 Reading</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-med"></div>
+        </div>
+
+        <!-- Week 8 -->
+        <div class="cal-week-label" style="color:var(--warning);font-weight:800">⚠️ Wk8</div>
+        <div class="cal-cell"><div class="cal-date">2/22</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/23</div>
+          <div class="cal-event ev-22a">22A: VJ4</div>
+          <div class="density-dot density-med"></div>
+        </div>
+        <div class="cal-cell" style="background:#fff7ed">
+          <div class="cal-date" style="color:var(--warning);font-weight:900">2/24</div>
+          <div class="cal-event ev-exam">🔴 ECON Quiz2!</div>
+          <div class="cal-event ev-econ">Ch.3 & Ch.8</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">2/25</div></div>
+        <div class="cal-cell"><div class="cal-date">2/26</div></div>
+        <div class="cal-cell"><div class="cal-date">2/27</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">2/28</div>
+          <div class="cal-event ev-bme">BME: Wk8 Quiz</div>
+          <div class="cal-event ev-bme">BME: Sched. HW</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-med"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- March Calendar -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📅</span>三月（March 2026）</div>
+      <div class="calendar-grid">
+        <div class="cal-header">周次</div>
+        <div class="cal-header">周日</div>
+        <div class="cal-header">周一</div>
+        <div class="cal-header">周二</div>
+        <div class="cal-header">周三</div>
+        <div class="cal-header">周四</div>
+        <div class="cal-header">周五</div>
+        <div class="cal-header">周六</div>
+
+        <!-- Week 9 -->
+        <div class="cal-week-label" style="color:var(--warning);font-weight:800">⚠️ Wk9</div>
+        <div class="cal-cell"><div class="cal-date">3/1</div></div>
+        <div class="cal-cell"><div class="cal-date">3/2</div></div>
+        <div class="cal-cell"><div class="cal-date">3/3</div></div>
+        <div class="cal-cell"><div class="cal-date">3/4</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">3/5</div>
+          <div class="cal-event ev-22a">22A: Presentations</div>
+          <div class="density-dot density-med"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">3/6</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">3/7</div>
+          <div class="cal-event ev-bme">BME: Wk9 Quiz</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-med"></div>
+        </div>
+
+        <!-- Week 10 -->
+        <div class="cal-week-label" style="color:var(--danger);font-weight:900">🚨 Wk10</div>
+        <div class="cal-cell"><div class="cal-date">3/8</div></div>
+        <div class="cal-cell" style="background:#fff1f2">
+          <div class="cal-date" style="color:var(--danger);font-weight:900">3/9</div>
+          <div class="cal-event ev-exam">🔴🔴 ECON期末!</div>
+          <div class="cal-event ev-econ">Ch.3,6,8,14,17</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">3/10</div></div>
+        <div class="cal-cell"><div class="cal-date">3/11</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">3/12</div>
+          <div class="cal-event ev-22a">22A: Final Exam</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">3/13</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">3/14</div>
+          <div class="cal-event ev-bme">BME: Wk10 Quiz</div>
+          <div class="cal-event ev-bme">BME: Solver HW</div>
+          <div class="cal-event ev-econ">ECON: HW+Act.</div>
+          <div class="density-dot density-high"></div>
+        </div>
+
+        <!-- Finals Week -->
+        <div class="cal-week-label" style="color:var(--danger);font-weight:900">期末周</div>
+        <div class="cal-cell"><div class="cal-date">3/15</div></div>
+        <div class="cal-cell"><div class="cal-date">3/16</div></div>
+        <div class="cal-cell">
+          <div class="cal-date">3/17</div>
+          <div class="cal-event ev-bme">BME Final开放</div>
+        </div>
+        <div class="cal-cell">
+          <div class="cal-date">3/18</div>
+          <div class="cal-event ev-bme">BME Final开放</div>
+        </div>
+        <div class="cal-cell" style="background:#fff1f2">
+          <div class="cal-date" style="color:var(--danger);font-weight:900">3/19</div>
+          <div class="cal-event ev-exam">🔴 BME Final截止</div>
+          <div class="density-dot density-high"></div>
+        </div>
+        <div class="cal-cell"><div class="cal-date">3/20</div></div>
+        <div class="cal-cell"><div class="cal-date">3/21</div></div>
+      </div>
+    </div>
+
+    <!-- Density Summary -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>全学期压力趋势图</div>
+      <div class="chart-wrap">
+        <canvas id="pressureChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── TAB 4: TUTORING ─── -->
+  <div class="tab-panel" id="tab-tutoring">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">✍️</span>AC ENG 20B — 综合论文辅导时间线</div>
+      <div class="timeline">
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 2 · 1月12-16日</div>
+          <div class="timeline-title">选题与大纲辅导</div>
+          <div class="timeline-desc">确认论文方向、建立大纲框架，趁早开始避免后期返工</div>
+          <div class="timeline-tags">
+            <span class="tag p-gold">黄金窗口</span>
+            <span class="tag" style="background:#ede9fe;color:#5b21b6">20B论文</span>
+          </div>
+        </div>
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 5 · 1月26-30日</div>
+          <div class="timeline-title">初稿润色上传</div>
+          <div class="timeline-desc">避开ECON期中备考高峰（2/9），提前2周完成润色，精力充沛</div>
+          <div class="timeline-tags">
+            <span class="tag p-gold">黄金窗口</span>
+            <span class="tag" style="background:#ede9fe;color:#5b21b6">初稿润色</span>
+          </div>
+        </div>
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 7 · 2月9-13日</div>
+          <div class="timeline-title">修改稿润色上传</div>
+          <div class="timeline-desc">ECON期中（2/9）结束后，精力可集中在写作深度修改</div>
+          <div class="timeline-tags">
+            <span class="tag p-gold">黄金窗口</span>
+            <span class="tag" style="background:#ede9fe;color:#5b21b6">深度修改</span>
+          </div>
+        </div>
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 9 · 2月23-27日</div>
+          <div class="timeline-title">最终稿润色</div>
+          <div class="timeline-desc">ECON Quiz2（2/24）后，距离提交还有1-2周，最后打磨</div>
+          <div class="timeline-tags">
+            <span class="tag p-blue">最终润色</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📖</span>AC ENG 22A — Response Journal辅导时间线</div>
+      <div class="timeline">
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 1 · 1月5-9日</div>
+          <div class="timeline-title">Response Journal 1 辅导</div>
+          <div class="timeline-desc">建立写作框架和格式，第一篇尽早建立正确写作习惯</div>
+          <div class="timeline-tags"><span class="tag p-gold">优先安排</span></div>
+        </div>
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 3 · 1月19-23日</div>
+          <div class="timeline-title">Response Journal 2 辅导</div>
+          <div class="timeline-desc">Week 5截止，提前2周上传，避开Quiz1冲突（1/27）</div>
+          <div class="timeline-tags"><span class="tag p-blue">提前2周</span></div>
+        </div>
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 5 · 1月26-30日</div>
+          <div class="timeline-title">Response Journal 3 辅导</div>
+          <div class="timeline-desc">Week 6截止，提前1周上传，Week 6是最密集期</div>
+          <div class="timeline-tags"><span class="tag p-blue">提前1周</span></div>
+        </div>
+        <div class="timeline-item low">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Week 7 · 2月9-13日</div>
+          <div class="timeline-title">Presentation 辅导</div>
+          <div class="timeline-desc">Week 8/9展示，提前2周准备演讲稿润色和口语表达</div>
+          <div class="timeline-tags"><span class="tag p-gold">黄金窗口</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span>ECON 13 — 概念辅导最佳时间</div>
+      <table class="tutor-table">
+        <thead>
+          <tr>
+            <th>辅导阶段</th>
+            <th>建议预约时间</th>
+            <th>辅导内容</th>
+            <th>优先级</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>基础概念辅导</td>
+            <td>Week 1-2（1/5-16）</td>
+            <td>供需分析、全球化基础（Ch.1, 4）</td>
+            <td><span class="priority-badge p-green">常规</span></td>
+          </tr>
+          <tr>
+            <td>Quiz 1 备考辅导</td>
+            <td>Week 3（1/13-17）</td>
+            <td>Ch.1（互联经济）+ Ch.4（供需）重点梳理</td>
+            <td><span class="priority-badge p-blue">重要</span></td>
+          </tr>
+          <tr>
+            <td>期中备考辅导</td>
+            <td>Week 4-5（1/19-30）</td>
+            <td>Ch.1,4,7,9,10 全面系统复习</td>
+            <td><span class="priority-badge p-gold">紧急</span></td>
+          </tr>
+          <tr>
+            <td>Quiz 2 备考辅导</td>
+            <td>Week 7（2/9-13）</td>
+            <td>Ch.3（国际贸易）+ Ch.8（经济增长）</td>
+            <td><span class="priority-badge p-blue">重要</span></td>
+          </tr>
+          <tr>
+            <td>期末备考辅导</td>
+            <td>Week 9（2/23-27）</td>
+            <td>Ch.3,6,8,14,17 全面复习</td>
+            <td><span class="priority-badge p-gold">紧急</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💻</span>BME 3 — Excel Solver 技能辅导</div>
+      <table class="tutor-table">
+        <thead>
+          <tr>
+            <th>辅导阶段</th>
+            <th>建议时间</th>
+            <th>辅导内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Excel Solver 基础</td>
+            <td>Week 2（1/12-16）</td>
+            <td>Excel Solver基础操作，为Week 4第一个HW做准备</td>
+          </tr>
+          <tr>
+            <td>优化算法理解</td>
+            <td>Week 3（1/19-23）</td>
+            <td>组合优化问题理解，巡回路径问题（TSP）</td>
+          </tr>
+          <tr>
+            <td>调度问题应用</td>
+            <td>Week 8（2/16-20）</td>
+            <td>调度问题的Excel Solver应用（Week 8 HW）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ─── TAB 5: WEEKLY ─── -->
+  <div class="tab-panel" id="tab-weekly">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">⏰</span>每周固定任务清单</div>
+      <table class="tutor-table">
+        <thead>
+          <tr><th>任务</th><th>截止时间</th><th>预估时长</th><th>课程</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>BME 3 每周 Quiz</td>
+            <td>每周六 11:59pm</td>
+            <td>30-45 分钟</td>
+            <td><span class="tag" style="background:#d1fae5;color:#065f46">BME 3</span></td>
+          </tr>
+          <tr>
+            <td>BME 3 Reading & Discussion</td>
+            <td>每周六 11:59pm</td>
+            <td>45-60 分钟</td>
+            <td><span class="tag" style="background:#d1fae5;color:#065f46">BME 3</span></td>
+          </tr>
+          <tr>
+            <td>ECON 13 Homework（Moodle）</td>
+            <td>每周六 11:59pm</td>
+            <td>30-45 分钟</td>
+            <td><span class="tag" style="background:#fee2e2;color:#991b1b">ECON 13</span></td>
+          </tr>
+          <tr>
+            <td>ECON 13 Activity（Moodle视频）</td>
+            <td>每周六 11:59pm</td>
+            <td>20-30 分钟</td>
+            <td><span class="tag" style="background:#fee2e2;color:#991b1b">ECON 13</span></td>
+          </tr>
+          <tr>
+            <td>AC ENG 22A Homework</td>
+            <td>按 Canvas 截止</td>
+            <td>60-90 分钟</td>
+            <td><span class="tag" style="background:#dbeafe;color:#1e40af">22A</span></td>
+          </tr>
+          <tr>
+            <td>AC ENG 20B Journal/HW</td>
+            <td>按 Canvas 截止</td>
+            <td>30-45 分钟</td>
+            <td><span class="tag" style="background:#ede9fe;color:#5b21b6">20B</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📆</span>每日学习时间分配建议</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="weeklyChart"></canvas>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="week-card">
+        <h4>🔴 考试备考节点提醒</h4>
+        <div class="task-row">
+          <span class="task-course" style="background:#fee2e2;color:#991b1b">ECON</span>
+          <span class="task-text">开始备考 Quiz 1（Ch.1 & Ch.4）</span>
+          <span class="task-deadline">1月20日起</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#fee2e2;color:#991b1b">ECON</span>
+          <span class="task-text">系统复习期中内容（Ch.1,4,7,9,10）</span>
+          <span class="task-deadline">1月26日起</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#fee2e2;color:#991b1b">ECON</span>
+          <span class="task-text">开始备考 Quiz 2（Ch.3 & Ch.8）</span>
+          <span class="task-deadline">2月9日起</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#fee2e2;color:#991b1b">ECON</span>
+          <span class="task-text">全面复习期末内容（Ch.3,6,8,14,17）</span>
+          <span class="task-deadline">2月23日起</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#dbeafe;color:#1e40af">22A</span>
+          <span class="task-text">整理词汇笔记，备考 Midterm 1</span>
+          <span class="task-deadline">Week 3起</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#dbeafe;color:#1e40af">22A</span>
+          <span class="task-text">准备 Presentation 演讲稿</span>
+          <span class="task-deadline">Week 7起</span>
+        </div>
+      </div>
+
+      <div class="week-card">
+        <h4>💡 关键注意事项</h4>
+        <div class="task-row">
+          <span class="task-course" style="background:#fee2e2;color:#991b1b">ECON</span>
+          <span class="task-text">期中（2/9）绝对不能缺席，无补考</span>
+          <span class="task-deadline">⚠️ 关键</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#dbeafe;color:#1e40af">22A</span>
+          <span class="task-text">所有作业迟交即零分，提前确认Canvas提交</span>
+          <span class="task-deadline">⚠️ 关键</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#dbeafe;color:#1e40af">22A</span>
+          <span class="task-text">全学期最多3次缺席，超出每次扣4%</span>
+          <span class="task-deadline">⚠️ 关键</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#d1fae5;color:#065f46">BME 3</span>
+          <span class="task-text">Week 2-3提前学习Excel Solver</span>
+          <span class="task-deadline">📌 提前</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#ede9fe;color:#5b21b6">20B</span>
+          <span class="task-text">Week 2即开始构思综合论文方向</span>
+          <span class="task-deadline">📌 提前</span>
+        </div>
+        <div class="task-row">
+          <span class="task-course" style="background:#fef9c3;color:#a16207">LT</span>
+          <span class="task-text">密集期（Week 5-6）提前3-5天预约辅导</span>
+          <span class="task-deadline">📌 提前</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border);margin-top:20px">
+  Stellar Academy · SDC · 2026 Winter Semester Learning Plan · 李乐溪 · UCI Business Economics
+</div>
+
+<script>
+// ── Tab switching ──
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── Chart: Grade Breakdown (Grouped Bar) ──
+const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+new Chart(gradeCtx, {
+  type: 'bar',
+  data: {
+    labels: ['ECON 13', 'AC ENG 22A', 'BME 3', 'AC ENG 20B'],
+    datasets: [
+      {
+        label: '考试/期末',
+        data: [50, 35, 10, 0],
+        backgroundColor: '#ef4444cc',
+        borderRadius: 4,
+      },
+      {
+        label: '日常作业',
+        data: [25, 25, 25, 30],
+        backgroundColor: '#3b82f6cc',
+        borderRadius: 4,
+      },
+      {
+        label: '其他（测验/活动/展示）',
+        data: [25, 40, 65, 70],
+        backgroundColor: '#22c55ecc',
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 } } },
+      tooltip: {
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}%` }
+      }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, max: 100, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+// ── Chart: Assignment Density ──
+const densCtx = document.getElementById('densityChart').getContext('2d');
+new Chart(densCtx, {
+  type: 'radar',
+  data: {
+    labels: ['作业密度', '考试压力', '时间管理难度', '技能要求', '出勤要求'],
+    datasets: [
+      {
+        label: 'ECON 13',
+        data: [70, 95, 75, 60, 50],
+        borderColor: '#ef4444', backgroundColor: '#ef444420', pointBackgroundColor: '#ef4444'
+      },
+      {
+        label: 'AC ENG 22A',
+        data: [90, 65, 85, 55, 90],
+        borderColor: '#3b82f6', backgroundColor: '#3b82f620', pointBackgroundColor: '#3b82f6'
+      },
+      {
+        label: 'BME 3',
+        data: [75, 40, 70, 80, 20],
+        borderColor: '#22c55e', backgroundColor: '#22c55e20', pointBackgroundColor: '#22c55e'
+      },
+      {
+        label: 'AC ENG 20B',
+        data: [55, 20, 50, 45, 60],
+        borderColor: '#a855f7', backgroundColor: '#a855f720', pointBackgroundColor: '#a855f7'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+    scales: {
+      r: {
+        min: 0, max: 100,
+        ticks: { stepSize: 25, font: { size: 10 } },
+        pointLabels: { font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// ── Chart: Risk Radar ──
+const riskCtx = document.getElementById('riskRadar').getContext('2d');
+new Chart(riskCtx, {
+  type: 'radar',
+  data: {
+    labels: ['GPA影响', '考试权重', '作业密度', '时间压力', '技能难度', '容错空间（反向）'],
+    datasets: [
+      {
+        label: 'ECON 13',
+        data: [95, 95, 70, 85, 65, 20],
+        borderColor: '#ef4444', backgroundColor: '#ef444430', borderWidth: 2
+      },
+      {
+        label: 'AC ENG 22A',
+        data: [75, 60, 90, 80, 55, 15],
+        borderColor: '#f97316', backgroundColor: '#f9731620', borderWidth: 2
+      },
+      {
+        label: 'BME 3',
+        data: [65, 40, 75, 65, 75, 55],
+        borderColor: '#eab308', backgroundColor: '#eab30820', borderWidth: 2
+      },
+      {
+        label: 'AC ENG 20B',
+        data: [10, 20, 55, 45, 40, 85],
+        borderColor: '#22c55e', backgroundColor: '#22c55e20', borderWidth: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+    scales: {
+      r: {
+        min: 0, max: 100,
+        ticks: { stepSize: 25, font: { size: 10 } },
+        pointLabels: { font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// ── Chart: Pressure Trend ──
+const pressCtx = document.getElementById('pressureChart').getContext('2d');
+new Chart(pressCtx, {
+  type: 'line',
+  data: {
+    labels: ['W1\n1/5', 'W2\n1/12', 'W3\n1/19', 'W4\n1/26', 'W5\n2/2', 'W6\n2/9', 'W7\n2/16', 'W8\n2/23', 'W9\n3/2', 'W10\n3/9', '期末\n3/16'],
+    datasets: [
+      {
+        label: 'ECON 13',
+        data: [20, 30, 35, 75, 70, 95, 55, 80, 70, 95, 40],
+        borderColor: '#ef4444', backgroundColor: '#ef444415',
+        fill: true, tension: 0.4, pointRadius: 5
+      },
+      {
+        label: 'AC ENG 22A',
+        data: [30, 40, 45, 65, 80, 85, 75, 60, 70, 85, 0],
+        borderColor: '#3b82f6', backgroundColor: '#3b82f615',
+        fill: true, tension: 0.4, pointRadius: 5
+      },
+      {
+        label: 'BME 3',
+        data: [35, 40, 40, 50, 50, 55, 50, 55, 50, 60, 65],
+        borderColor: '#22c55e', backgroundColor: '#22c55e10',
+        fill: true, tension: 0.4, pointRadius: 5
+      },
+      {
+        label: 'AC ENG 20B',
+        data: [25, 35, 35, 40, 45, 40, 45, 50, 55, 50, 0],
+        borderColor: '#a855f7', backgroundColor: '#a855f710',
+        fill: true, tension: 0.4, pointRadius: 5
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 } } },
+      tooltip: {
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}/100` }
+      }
+    },
+    scales: {
+      y: {
+        min: 0, max: 100,
+        ticks: { callback: v => v },
+        title: { display: true, text: '压力指数（0-100）', font: { size: 11 } }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Chart: Weekly Study Time ──
+const weekCtx = document.getElementById('weeklyChart').getContext('2d');
+new Chart(weekCtx, {
+  type: 'bar',
+  data: {
+    labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+    datasets: [
+      {
+        label: 'ECON 13',
+        data: [60, 45, 60, 30, 20, 45, 30],
+        backgroundColor: '#ef4444cc', borderRadius: 4
+      },
+      {
+        label: 'AC ENG 22A',
+        data: [50, 40, 50, 20, 30, 20, 20],
+        backgroundColor: '#3b82f6cc', borderRadius: 4
+      },
+      {
+        label: 'BME 3',
+        data: [0, 20, 0, 45, 20, 60, 30],
+        backgroundColor: '#22c55ecc', borderRadius: 4
+      },
+      {
+        label: 'AC ENG 20B',
+        data: [0, 0, 0, 0, 45, 0, 30],
+        backgroundColor: '#a855f7cc', borderRadius: 4
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 } } },
+      tooltip: {
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw} 分钟` }
+      }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: {
+        stacked: true,
+        ticks: { callback: v => v + 'min' },
+        title: { display: true, text: '建议学习时长（分钟）', font: { size: 11 } }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
